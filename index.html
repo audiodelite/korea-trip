@@ -59,6 +59,23 @@
   20%, 60% { transform: translateX(-6px); }
   40%, 80% { transform: translateX(6px); }
 }
+.lock-btn {
+  width: 100%;
+  padding: 14px 16px;
+  margin-top: 12px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.lock-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.25); }
+.lock-btn:active { background: rgba(255,255,255,0.08); }
 .lock-hint {
   font-size: 0.72rem;
   color: #555;
@@ -537,6 +554,7 @@ a { color: inherit; }
     <div class="lock-title">Korea 2026</div>
     <div class="lock-sub">Enter the password to view the itinerary</div>
     <input class="lock-input" id="pw" type="password" placeholder="Password" autocomplete="off" autofocus>
+    <button class="lock-btn" id="unlock-btn" type="button">Enter</button>
     <div class="lock-hint" id="hint">Try again</div>
   </div>
 </div>
@@ -1556,8 +1574,7 @@ async function check(val) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-pw.addEventListener('keydown', async e => {
-  if (e.key !== 'Enter') return;
+async function tryUnlock() {
   const h = await check(pw.value);
   if (h === HASH) {
     lock.classList.add('hidden');
@@ -1568,7 +1585,10 @@ pw.addEventListener('keydown', async e => {
     hint.classList.add('show');
     setTimeout(() => pw.classList.remove('shake'), 400);
   }
-});
+}
+
+pw.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+document.getElementById('unlock-btn').addEventListener('click', tryUnlock);
 
 // Stay unlocked during session
 if (sessionStorage.getItem('k26') === '1') {
